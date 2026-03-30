@@ -31,6 +31,7 @@ function normalizeHnItem(item, { nowTs }) {
     title: item.title || "",
     url: item.url || "",
     publishedAt,
+    _publishedTs: publishedTs,
     summary: "",
     author: item.by || "",
     imageUrl: "",
@@ -41,7 +42,7 @@ function normalizeHnItem(item, { nowTs }) {
   };
 }
 
-async function fetchHnCandidates({ nowTs, lookupLimit = 40, type = "topstories" }) {
+async function fetchHnCandidates({ nowTs, lookupLimit = 40, type = "topstories", fromTs, toTs }) {
   const ids = await fetchTopOrNewIds(type, lookupLimit);
 
   // Fetch item details. Keep it simple: sequential to reduce burst / get fewer failures.
@@ -53,6 +54,11 @@ async function fetchHnCandidates({ nowTs, lookupLimit = 40, type = "topstories" 
     const normalized = normalizeHnItem(item, { nowTs });
     // Many HN items are "ask" posts or without url; skip those for this digest.
     if (!normalized.url) continue;
+
+    if (typeof fromTs === "number" && typeof toTs === "number") {
+      const pt = normalized._publishedTs;
+      if (typeof pt !== "number" || pt < fromTs || pt > toTs) continue;
+    }
     items.push(normalized);
   }
   return items;

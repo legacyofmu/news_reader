@@ -10,7 +10,9 @@
     <main class="wrap">
       <header class="header">
         <div class="title">
-          <h1>오늘의 주요 뉴스</h1>
+          <h1>
+            오늘의 주요 뉴스 <span id="titleSub" class="titleSub"></span>
+          </h1>
           <div id="meta" class="meta"></div>
         </div>
 
@@ -19,6 +21,17 @@
           <button id="refreshBtn" class="btn">지금 새로고침</button>
         </div>
       </header>
+
+      <section class="archive">
+        <div class="archiveRow">
+          <div class="archiveButtons">
+            <button class="archiveBtn" data-range="month">최근 30일</button>
+            <button class="archiveBtn" data-range="year">최근 1년</button>
+          </div>
+          <select id="dateSelect" class="dateSelect" aria-label="날짜 선택"></select>
+        </div>
+        <div id="archiveHint" class="archiveHint"></div>
+      </section>
 
       <section class="grid" id="grid"></section>
     </main>

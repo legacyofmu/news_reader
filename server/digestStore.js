@@ -54,6 +54,24 @@ function loadDigestByDateKey(rootDir, dateKey) {
   return readJsonIfExists(digestFilePath(rootDir, dateKey));
 }
 
+function listAvailableDigestDateKeys(rootDir) {
+  const dir = getDigestsDir(rootDir);
+  if (!fs.existsSync(dir)) return [];
+
+  const keys = [];
+  const files = fs.readdirSync(dir);
+  for (const f of files) {
+    // digest-YYYY-MM-DD.json
+    if (!f.startsWith("digest-") || !f.endsWith(".json")) continue;
+    const dateKey = f.slice("digest-".length, f.length - ".json".length);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) keys.push(dateKey);
+  }
+
+  // Sort newest first
+  keys.sort((a, b) => (a < b ? 1 : -1));
+  return keys;
+}
+
 function saveDigest(rootDir, dateKey, digest) {
   const filePath = digestFilePath(rootDir, dateKey);
   writeJsonAtomic(filePath, digest);
@@ -72,6 +90,7 @@ module.exports = {
   formatDateKey,
   loadLatestDigest,
   loadDigestByDateKey,
+  listAvailableDigestDateKeys,
   saveDigest,
 };
 

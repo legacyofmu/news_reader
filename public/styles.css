@@ -39,6 +39,13 @@ body {
   margin: 0 0 8px;
 }
 
+.titleSub {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  margin-left: 10px;
+}
+
 .meta {
   color: var(--muted);
   font-size: 13px;
@@ -50,6 +57,58 @@ body {
   flex-direction: column;
   gap: 10px;
   align-items: flex-end;
+}
+
+.archive {
+  margin: 0 0 14px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.archiveRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.archiveButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.archiveBtn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.archiveBtn.active {
+  border-color: rgba(122, 162, 255, 0.6);
+  background: rgba(122, 162, 255, 0.14);
+}
+
+.dateSelect {
+  min-width: 240px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  outline: none;
+}
+
+.archiveHint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .token {
@@ -89,6 +148,15 @@ body {
   }
   .actions {
     align-items: stretch;
+  }
+
+  .archiveRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dateSelect {
+    width: 100%;
   }
 }
 

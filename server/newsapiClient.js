@@ -10,7 +10,14 @@ function buildNewsApiQuery() {
   };
 }
 
-async function fetchNewsApi({ apiKey, pageSize = 100, language = undefined }) {
+async function fetchNewsApi({
+  apiKey,
+  pageSize = 100,
+  language = undefined,
+  from,
+  to,
+  maxPages = 1,
+}) {
   const query = buildNewsApiQuery();
 
   const endpoint = new URL("https://newsapi.org/v2/everything");
@@ -22,26 +29,39 @@ async function fetchNewsApi({ apiKey, pageSize = 100, language = undefined }) {
   // Optional: keep it undefined to avoid over-filtering when free tier is limited.
   if (language) endpoint.searchParams.set("language", language);
 
-  const res = await fetch(endpoint.toString(), {
-    headers: {
-      Accept: "application/json",
-    },
-  });
+  if (from) endpoint.searchParams.set("from", from);
+  if (to) endpoint.searchParams.set("to", to);
 
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    const err = new Error(`NewsAPI request failed: ${res.status} ${text.slice(0, 200)}`);
-    err.status = res.status;
-    throw err;
+  const all = [];
+  for (let page = 1; page <= maxPages; page++) {
+    endpoint.searchParams.set("page", String(page));
+
+    const res = await fetch(endpoint.toString(), {
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      const err = new Error(`NewsAPI request failed: ${res.status} ${text.slice(0, 200)}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    const json = await res.json();
+    if (json.status !== "ok") {
+      throw new Error(`NewsAPI response not ok: ${JSON.stringify(json).slice(0, 300)}`);
+    }
+
+    const articles = Array.isArray(json.articles) ? json.articles : [];
+    all.push(...articles);
+
+    // If we got less than pageSize, likely no more results.
+    if (articles.length < pageSize) break;
   }
 
-  const json = await res.json();
-  if (json.status !== "ok") {
-    throw new Error(`NewsAPI response not ok: ${JSON.stringify(json).slice(0, 300)}`);
-  }
-
-  const articles = Array.isArray(json.articles) ? json.articles : [];
-  return articles;
+  return all;
 }
 
 function normalizeNewsApiArticle(a, { nowTs }) {
@@ -54,6 +74,7 @@ function normalizeNewsApiArticle(a, { nowTs }) {
     title: a.title || "",
     url: a.url || "",
     publishedAt: a.publishedAt || null,
+    _publishedTs: publishedTs,
     summary: a.description || "",
     author: a.author || "",
     imageUrl: a.urlToImage || "",
