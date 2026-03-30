@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daily News Digest</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="header">
+        <div class="title">
+          <h1>오늘의 주요 뉴스</h1>
+          <div id="meta" class="meta"></div>
+        </div>
+
+        <div class="actions">
+          <input id="token" class="token" type="password" placeholder="ADMIN_TOKEN (선택)" />
+          <button id="refreshBtn" class="btn">지금 새로고침</button>
+        </div>
+      </header>
+
+      <section class="grid" id="grid"></section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+
